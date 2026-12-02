@@ -115,6 +115,17 @@ Or using the standalone `.pyz` / PyInstaller binary:
 - `OPENPONK_HOME`: OpenPonk installation root directory.
 - `ONTOUML_MCP_DEBUG_LOG`: Optional file path to enable opt-in MCP JSON-RPC traffic logging.
 
+## Agent Skill (`skills/openponk`)
+
+A portable agent skill describing live vs. offline workflows, all 21 MCP tools, the 20 OntoUML anti-patterns + mereology rules, `.opp` / STON v1–v3 internals, and headless Pharo commands is bundled at [`skills/openponk/SKILL.md`](skills/openponk/SKILL.md).
+
+Install or link it into an agent's skills directory (for example Antigravity, Claude Code, Codex, or Cursor):
+
+```bash
+mkdir -p ~/.gemini/config/skills/openponk
+ln -sf /path/to/ontouml-mcp/skills/openponk/SKILL.md ~/.gemini/config/skills/openponk/SKILL.md
+```
+
 ## Development & Testing
 
 ```bash

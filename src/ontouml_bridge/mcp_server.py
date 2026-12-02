@@ -8,7 +8,7 @@ enabling LLM agents to:
    PNG export, Smalltalk eval).
 3. Offline compilation and AST updates when OpenPonk is closed.
 4. Verify models and detect all 20+ OntoUML anti-patterns and mereological axioms
-   using Python static validation, OpenPonk native VerificationController, or
+   using Python static validation, OpenPonk native OPOntoUMLValidator, or
    both combined.
 5. Access deep ontological knowledge via MCP prompts and reference tools.
 """
@@ -112,7 +112,7 @@ _CANONICAL_AP_BY_LOWER: Dict[str, str] = {c.lower(): c for c in ALL_ANTIPATTERN_
 
 
 def _normalize_openponk_code(raw_code: Optional[str]) -> str:
-    """Normalize OpenPonk VerificationController rule identities to canonical codes."""
+    """Normalize OpenPonk OPOntoUMLValidator rule identities to canonical codes."""
     if not raw_code:
         return "OpenPonkRule"
     code = str(raw_code).strip()

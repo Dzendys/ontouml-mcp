@@ -549,7 +549,7 @@ def verify_live(
     port: Optional[int] = None,
     timeout: float = 5.0,
 ) -> Dict[str, Any]:
-    """Run OpenPonk's native VerificationController on the active live model."""
+    """Run OpenPonk's native OPOntoUMLValidator verification on the active live model."""
     endpoint = "verify?highlight=true" if highlight else "verify"
     return _request(endpoint, method="GET", port=port, timeout=timeout)
 

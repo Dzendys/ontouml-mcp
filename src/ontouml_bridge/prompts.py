@@ -924,7 +924,7 @@ def get_ontouml_system_prompt() -> str:
 - **Inspect & Sync:** Use `get_live_status` and `get_live_model` to check/read an open OpenPonk diagram, `load_into_live` to push an `.opp`/`.ouml` model into live OpenPonk, `layout_live_diagram` / `save_live_project` / `export_live_preview` for canvas layout, persistence, and preview, or `serialize_project` / `deserialize_project` for offline `.opp` <-> `.ouml` conversion.
 - **Edit:** Use `add_class`, `update_class`, `add_association`, `add_generalization`, `remove_element`.
   - **Explicit Phase Partitions:** Phases **MUST** be grouped explicitly into a `{disjoint, complete}` partition by calling `add_generalization_set` with all sibling Phases (at least 2). Never leave a Phase outside a `GeneralizationSet` or create a GS for a single Phase.
-- **Verify & Reference:** Run `verify_model` and `detect_antipatterns` (supports `engine="combined"` to cross-check Python static rules with OpenPonk's native `VerificationController`). Use `get_stereotype_info`, `list_stereotypes`, `get_antipattern_info`, and `list_antipatterns` for exact definitions.
+- **Verify & Reference:** Run `verify_model` and `detect_antipatterns` (supports `engine="combined"` to cross-check Python static rules with OpenPonk's native `OPOntoUMLValidator`). Use `get_stereotype_info`, `list_stereotypes`, `get_antipattern_info`, and `list_antipatterns` for exact definitions.
 """
 
 
