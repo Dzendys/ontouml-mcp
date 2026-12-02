@@ -1,0 +1,119 @@
+name: CI & Multiplatform Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Unit Tests (${{ matrix.os }} / Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-14, macos-13, windows-latest]
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dev dependencies & package
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev]"
+
+      - name: Compile check
+        run: python -m compileall -q src
+
+      - name: Run unit tests
+        run: pytest -v
+
+  build:
+    name: Build Binaries (${{ matrix.os }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact_suffix: linux-x64
+            bin_name: ontouml-mcp
+          - os: macos-14
+            artifact_suffix: macos-arm64
+            bin_name: ontouml-mcp
+          - os: macos-13
+            artifact_suffix: macos-x64
+            bin_name: ontouml-mcp
+          - os: windows-latest
+            artifact_suffix: windows-x64
+            bin_name: ontouml-mcp.exe
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[build]"
+
+      - name: Build zipapp, wheel, and PyInstaller binary
+        run: python scripts/build_binary.py --target all
+
+      - name: Smoke-test built binary and zipapp
+        shell: bash
+        run: |
+          ./dist/${{ matrix.bin_name }} --help
+          python dist/ontouml-mcp.pyz --help
+
+      - name: Rename binary for release matrix
+        shell: bash
+        run: |
+          if [ "${{ matrix.os }}" = "windows-latest" ]; then
+            cp "dist/${{ matrix.bin_name }}" "dist/ontouml-mcp-${{ matrix.artifact_suffix }}.exe"
+          else
+            cp "dist/${{ matrix.bin_name }}" "dist/ontouml-mcp-${{ matrix.artifact_suffix }}"
+          fi
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ontouml-mcp-${{ matrix.artifact_suffix }}
+          path: |
+            dist/ontouml-mcp-${{ matrix.artifact_suffix }}*
+            dist/ontouml-mcp.pyz
+            dist/*.whl
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: release-artifacts
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-artifacts/*
